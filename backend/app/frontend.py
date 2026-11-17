@@ -9,7 +9,7 @@ DIST_FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 ROTAS_SPA = {
     "/login", "/dashboard", "/criar-mapa", "/meus-mapas", "/mapa",
     "/interpretacoes", "/horoscopos-malucos", "/carregando", "/perfil",
-    "/arcanos", "/matriz-do-destino",
+    "/arcanos", "/matriz-do-destino", "/compatibilidade",
 }
 
 

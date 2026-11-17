@@ -16,6 +16,7 @@ import Asteroides from './pages/Asteroides'
 import HoroscoposMalucos from './pages/HoroscoposMalucos'
 import Arcanos from './pages/Arcanos'
 import MatrizDestino from './pages/MatrizDestino'
+import Compatibilidade from './pages/Compatibilidade'
 import { useTema } from './utils/tema'
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/mapa/asteroides" element={<Asteroides />} />
         <Route path="/arcanos" element={<Arcanos />} />
         <Route path="/matriz-do-destino" element={<MatrizDestino />} />
+        <Route path="/compatibilidade" element={<Compatibilidade />} />
         <Route path="/interpretacoes" element={<Interpretacoes />} />
         <Route path="/horoscopos-malucos" element={<HoroscoposMalucos />} />
         <Route path="/carregando" element={<Carregando />} />

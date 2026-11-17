@@ -46,14 +46,27 @@ def _pontos_entre(inicio: int, fim: int, idade: int) -> list[dict]:
     return [{"idade": idade + passo, "arcano": arcano, "vertice": False} for passo, arcano in valores]
 
 
-def calcular_matriz_destino(data_nascimento: date) -> dict:
+def _bases(data_nascimento: date) -> tuple[int, int, int]:
     if not isinstance(data_nascimento, date):
         raise ArcanoPessoalError("Informe uma data de nascimento válida.")
+    return (
+        reduzir_arcano(data_nascimento.day),
+        reduzir_arcano(data_nascimento.month),
+        reduzir_arcano(somar_digitos(data_nascimento.year)),
+    )
 
-    p = {}
-    p["A"] = reduzir_arcano(data_nascimento.day)
-    p["B"] = reduzir_arcano(data_nascimento.month)
-    p["C"] = reduzir_arcano(somar_digitos(data_nascimento.year))
+
+def calcular_matriz_destino(data_nascimento: date) -> dict:
+    return _montar_matriz(*_bases(data_nascimento))
+
+
+def calcular_matriz_dupla(data_a: date, data_b: date) -> dict:
+    """Matriz de compatibilidade: soma dia, mês e ano das duas matrizes e monta o octagrama de novo."""
+    return _montar_matriz(*(_r(a, b) for a, b in zip(_bases(data_a), _bases(data_b))))
+
+
+def _montar_matriz(dia: int, mes: int, ano: int) -> dict:
+    p = {"A": dia, "B": mes, "C": ano}
     p["D"] = _r(p["A"], p["B"], p["C"])
     p["E"] = _r(p["A"], p["B"], p["C"], p["D"])
     p["F"] = _r(p["A"], p["B"])

@@ -14,6 +14,7 @@ from backend.models.mapa_natal import MapaNatal
 from backend.services.mapa_natal_service import calcular_mapa_natal
 from backend.services.arcano_pessoal_service import ano_do_ciclo, calcular_arcano_pessoal, obter_arcano, obter_arcano_pessoal, obter_arcanos
 from backend.services.matriz_destino_service import calcular_matriz_destino
+from backend.services.compatibilidade_service import CompatibilidadeError, calcular_compatibilidade, calcular_tarot_dupla
 from backend.services.asteroide_service import AsteroideCalculoError, calcular_asteroides_mapa
 from backend.services.interpretacao_base_service import enriquecer_dados_mapa
 from backend.services.interpretation_service import (
@@ -278,6 +279,33 @@ def _resposta_tarot(mapa):
         arcanos=obter_arcanos(mapa.data_nascimento, ano),
         matriz=calcular_matriz_destino(mapa.data_nascimento),
         catalogo={numero: obter_arcano(numero) for numero in range(1, 23)},
+    )
+
+
+@charts_bp.get("/compatibilidade")
+def compatibilidade():
+    if "usuario_id" not in session:
+        return jsonify(erro="Faça login para comparar seus mapas."), 401
+    id_a = request.args.get("a", type=int)
+    id_b = request.args.get("b", type=int)
+    if not id_a or not id_b:
+        return jsonify(erro="Escolha os dois mapas que serão comparados."), 400
+    if id_a == id_b:
+        return jsonify(erro="Escolha dois mapas diferentes."), 400
+    mapa_a = _mapa_concluido_do_usuario(id_a, session["usuario_id"])
+    mapa_b = _mapa_concluido_do_usuario(id_b, session["usuario_id"])
+    if mapa_a is None or mapa_b is None:
+        return jsonify(erro="Mapa não encontrado."), 404
+    nome_a = mapa_a.nome or "Mapa A"
+    nome_b = mapa_b.nome or "Mapa B"
+    try:
+        resultado = calcular_compatibilidade(mapa_a.dados, mapa_b.dados, nome_a, nome_b)
+    except CompatibilidadeError as erro:
+        return jsonify(erro=str(erro)), 422
+    return jsonify(
+        mapas={"a": {"id": mapa_a.id, "nome": nome_a}, "b": {"id": mapa_b.id, "nome": nome_b}},
+        tarot=calcular_tarot_dupla(mapa_a.data_nascimento, mapa_b.data_nascimento),
+        **resultado,
     )
 
 

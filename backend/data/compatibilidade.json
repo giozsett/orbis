@@ -1,0 +1,196 @@
+{
+  "versao": 2,
+  "forca_minima": 0.3,
+  "aspectos": [
+    {"tipo": "conjunção", "angulo": 0, "orbe": 8, "natureza": 1.0},
+    {"tipo": "sextil", "angulo": 60, "orbe": 4, "natureza": 0.7},
+    {"tipo": "quadratura", "angulo": 90, "orbe": 6, "natureza": -0.9},
+    {"tipo": "trígono", "angulo": 120, "orbe": 6, "natureza": 1.0},
+    {"tipo": "oposição", "angulo": 180, "orbe": 6, "natureza": -0.6}
+  ],
+  "temas": {
+    "Sol": "a identidade",
+    "Lua": "as emoções",
+    "Mercúrio": "a conversa",
+    "Vênus": "o afeto",
+    "Marte": "o desejo de agir",
+    "Júpiter": "o entusiasmo",
+    "Saturno": "o senso de compromisso",
+    "Urano": "a necessidade de liberdade",
+    "Netuno": "o lado sonhador",
+    "Plutão": "a intensidade",
+    "Nodo Norte": "o caminho de crescimento",
+    "Ascendente": "o jeito de ser"
+  },
+  "textos": {
+    "conjunção": "{tema_a} de {a} e {tema_b} de {b} se fundem: é o contato mais forte que existe.",
+    "sextil": "{tema_a} de {a} e {tema_b} de {b} se ajudam sempre que alguém dá o primeiro passo.",
+    "trígono": "{tema_a} de {a} e {tema_b} de {b} fluem juntos sem esforço.",
+    "quadratura": "{tema_a} de {a} e {tema_b} de {b} se atritam e pedem ajuste dos dois lados.",
+    "oposição": "{tema_a} de {a} e {tema_b} de {b} puxam para lados opostos e precisam de equilíbrio."
+  },
+  "faixas": [
+    {"minimo": 80, "rotulo": "Afinidade rara"},
+    {"minimo": 65, "rotulo": "Afinidade alta"},
+    {"minimo": 50, "rotulo": "Boa sintonia"},
+    {"minimo": 35, "rotulo": "Pede ajustes"},
+    {"minimo": 0, "rotulo": "Desafiadora"}
+  ],
+  "topicos": [
+    {
+      "id": "amor",
+      "nome": "Amor",
+      "base": 50,
+      "o_que_conta": "Afeto, carinho e vínculo emocional: contatos de Vênus, Lua e Sol entre os dois mapas.",
+      "resumos": {
+        "alto": "O afeto circula com facilidade: os dois entendem como o outro gosta de ser amado.",
+        "medio": "Há carinho de verdade, mas cada um demonstra de um jeito e isso precisa ser conversado.",
+        "baixo": "As formas de amar são bem diferentes: o vínculo depende de paciência e combinados claros."
+      },
+      "pesos": [
+        ["Vênus", "Marte", 14], ["Sol", "Lua", 14], ["Lua", "Vênus", 12],
+        ["Lua", "Lua", 10], ["Sol", "Vênus", 10], ["Vênus", "Vênus", 9],
+        ["Vênus", "Ascendente", 7], ["Lua", "Ascendente", 6], ["Vênus", "Júpiter", 6],
+        ["Vênus", "Netuno", 5], ["Sol", "Sol", 5], ["Lua", "Marte", 5]
+      ],
+      "casas": [
+        ["Vênus", 7, 5], ["Sol", 7, 4], ["Lua", 7, 4],
+        ["Vênus", 5, 4], ["Lua", 4, 3], ["Sol", 5, 3],
+        ["Vênus", 1, 3]
+      ]
+    },
+    {
+      "id": "amizade",
+      "nome": "Amizade",
+      "base": 50,
+      "o_que_conta": "Leveza, diversão e apoio mútuo: contatos de Sol, Lua, Júpiter e Mercúrio.",
+      "resumos": {
+        "alto": "Companhia fácil: os dois se divertem, se apoiam e se entendem sem muito esforço.",
+        "medio": "Uma amizade boa, com momentos em que os ritmos e os humores não coincidem.",
+        "baixo": "Os gostos e os ritmos raramente batem: a amizade cresce devagar e exige tolerância."
+      },
+      "pesos": [
+        ["Sol", "Sol", 10], ["Lua", "Lua", 10], ["Sol", "Júpiter", 10],
+        ["Lua", "Júpiter", 9], ["Mercúrio", "Mercúrio", 9], ["Sol", "Lua", 8],
+        ["Vênus", "Júpiter", 8], ["Vênus", "Vênus", 7], ["Mercúrio", "Júpiter", 7],
+        ["Sol", "Mercúrio", 6], ["Júpiter", "Júpiter", 6], ["Sol", "Urano", 5]
+      ],
+      "casas": [
+        ["Júpiter", 11, 5], ["Sol", 11, 4], ["Lua", 11, 4],
+        ["Vênus", 11, 4], ["Mercúrio", 11, 3], ["Júpiter", 5, 3],
+        ["Júpiter", 1, 3]
+      ]
+    },
+    {
+      "id": "comunicacao",
+      "nome": "Comunicação",
+      "base": 50,
+      "o_que_conta": "Como os dois conversam e se entendem: contatos de Mercúrio com os demais planetas.",
+      "resumos": {
+        "alto": "A conversa rende: os dois pensam em ritmos parecidos e se explicam com facilidade.",
+        "medio": "Dá para se entender bem, desde que cada um confirme o que o outro quis dizer.",
+        "baixo": "Mal-entendidos são prováveis: vale falar com calma e sem presumir intenções."
+      },
+      "pesos": [
+        ["Mercúrio", "Mercúrio", 16], ["Mercúrio", "Lua", 11], ["Mercúrio", "Sol", 10],
+        ["Mercúrio", "Júpiter", 9], ["Mercúrio", "Vênus", 8], ["Mercúrio", "Saturno", 7],
+        ["Mercúrio", "Marte", 7], ["Mercúrio", "Urano", 6], ["Mercúrio", "Ascendente", 6],
+        ["Mercúrio", "Netuno", 5]
+      ],
+      "casas": [
+        ["Mercúrio", 3, 5], ["Mercúrio", 1, 4], ["Mercúrio", 7, 4],
+        ["Lua", 3, 3], ["Júpiter", 3, 3], ["Mercúrio", 9, 3],
+        ["Sol", 3, 3]
+      ]
+    },
+    {
+      "id": "quimica",
+      "nome": "Química",
+      "base": 30,
+      "o_que_conta": "Atração e faísca: contatos de Marte, Vênus e Plutão. Aqui a tensão também soma, e sem contato a nota fica baixa.",
+      "naturezas": {
+        "quadratura": 0.5,
+        "oposição": 0.7
+      },
+      "textos": {
+        "quadratura": "{tema_a} de {a} e {tema_b} de {b} se provocam: o atrito vira faísca.",
+        "oposição": "{tema_a} de {a} e {tema_b} de {b} se atraem como polos opostos."
+      },
+      "resumos": {
+        "alto": "A atração é forte e difícil de ignorar: existe faísca dos dois lados.",
+        "medio": "Há interesse e alguma faísca, que cresce com convivência e iniciativa.",
+        "baixo": "Poucos contatos de atração entre os mapas: a química não é o ponto forte da dupla."
+      },
+      "pesos": [
+        ["Vênus", "Marte", 16], ["Marte", "Marte", 10], ["Vênus", "Plutão", 10],
+        ["Marte", "Plutão", 9], ["Sol", "Marte", 8], ["Marte", "Ascendente", 8],
+        ["Lua", "Marte", 7], ["Vênus", "Urano", 6], ["Lua", "Plutão", 6],
+        ["Vênus", "Ascendente", 6], ["Sol", "Plutão", 5]
+      ],
+      "casas": [
+        ["Marte", 8, 5], ["Vênus", 8, 4], ["Marte", 5, 4],
+        ["Marte", 1, 4], ["Plutão", 8, 3], ["Vênus", 5, 3],
+        ["Plutão", 1, 3]
+      ]
+    },
+    {
+      "id": "trabalho",
+      "nome": "Trabalho",
+      "base": 50,
+      "o_que_conta": "Parceria para realizar coisas juntos: contatos de Saturno, Marte, Sol e Mercúrio.",
+      "resumos": {
+        "alto": "Boa dupla para projetos: um impulsiona o outro e as responsabilidades se encaixam.",
+        "medio": "Funcionam juntos quando os papéis de cada um estão bem definidos.",
+        "baixo": "Os modos de agir e de decidir colidem: sem papéis claros, o trabalho trava."
+      },
+      "pesos": [
+        ["Sol", "Saturno", 9], ["Marte", "Saturno", 9], ["Sol", "Marte", 9],
+        ["Mercúrio", "Saturno", 8], ["Marte", "Júpiter", 8], ["Mercúrio", "Mercúrio", 8],
+        ["Marte", "Marte", 8], ["Sol", "Júpiter", 7], ["Mercúrio", "Marte", 7],
+        ["Saturno", "Saturno", 6], ["Júpiter", "Saturno", 6], ["Sol", "Sol", 6]
+      ],
+      "casas": [
+        ["Saturno", 10, 5], ["Sol", 10, 4], ["Marte", 10, 4],
+        ["Júpiter", 10, 4], ["Mercúrio", 6, 3], ["Marte", 6, 3],
+        ["Júpiter", 2, 3]
+      ]
+    },
+    {
+      "id": "longo_prazo",
+      "nome": "Longo prazo",
+      "base": 50,
+      "o_que_conta": "Estabilidade e vontade de permanecer: contatos de Saturno e do Nodo Norte com Sol, Lua e Vênus.",
+      "resumos": {
+        "alto": "Há base para durar: os dois encontram no outro segurança e direção.",
+        "medio": "O vínculo se sustenta, mas precisa de compromisso renovado de tempos em tempos.",
+        "baixo": "Falta cola natural: a relação dura enquanto os dois escolherem investir nela."
+      },
+      "pesos": [
+        ["Saturno", "Sol", 11], ["Saturno", "Lua", 11], ["Saturno", "Vênus", 11],
+        ["Sol", "Lua", 10], ["Nodo Norte", "Sol", 8], ["Nodo Norte", "Lua", 8],
+        ["Lua", "Lua", 8], ["Nodo Norte", "Vênus", 7], ["Saturno", "Ascendente", 6],
+        ["Saturno", "Marte", 6], ["Júpiter", "Sol", 5], ["Saturno", "Mercúrio", 5]
+      ],
+      "casas": [
+        ["Saturno", 7, 5], ["Saturno", 4, 4], ["Lua", 4, 4],
+        ["Nodo Norte", 7, 4], ["Sol", 4, 3], ["Júpiter", 4, 3],
+        ["Vênus", 4, 3]
+      ]
+    }
+  ],
+  "temas_casas": {
+    "1": "da identidade",
+    "2": "dos recursos e valores",
+    "3": "da conversa do dia a dia",
+    "4": "do lar e das raízes",
+    "5": "do romance e da diversão",
+    "6": "da rotina e do trabalho diário",
+    "7": "das parcerias",
+    "8": "da intimidade profunda",
+    "9": "dos horizontes e das crenças",
+    "10": "da carreira e das metas",
+    "11": "das amizades e dos projetos",
+    "12": "do mundo interior"
+  },
+  "texto_casa": "{tema} de {dono} cai na Casa {casa} de {outro}, a área {tema_casa}."
+}

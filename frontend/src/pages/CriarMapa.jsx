@@ -413,20 +413,6 @@ export default function CriarMapa() {
               )}
             </form>
           </div>
-
-          {/* Ancoragem visual */}
-          <div className="mt-8 text-center md:mt-16">
-            <div className="inline-flex items-center gap-4 px-5 py-3 md:gap-6 md:px-8 md:py-4 rounded-full bg-surface-container-low/40 border border-veu/5">
-              <div className="flex -space-x-3">
-                <div className="w-10 h-10 rounded-full border-2 border-background bg-secondary flex items-center justify-center text-on-secondary font-bold text-xs">
-                  +4k
-                </div>
-              </div>
-              <p className="text-xs text-outline text-left">
-                Junte-se a <span className="text-secondary">4.219 observadores</span><br />que descobriram sua rota hoje.
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </Layout>

@@ -4,11 +4,12 @@
 export const mapaGroup = {
   id: 'mapa',
   label: 'Mapa Natal',
-  match: (path) => path === '/mapa' || path.startsWith('/mapa/') || path === '/meus-mapas' || path === '/interpretacoes',
+  match: (path) => path === '/mapa' || path.startsWith('/mapa/') || path === '/meus-mapas' || path === '/interpretacoes' || path === '/compatibilidade',
   items: [
     { path: '/mapa', label: 'Mapa principal', icon: 'explore' },
     { path: '/meus-mapas', label: 'Meus mapas', icon: 'folder_supervised' },
     { path: '/interpretacoes', label: 'Interpretações', icon: 'auto_stories' },
+    { path: '/compatibilidade', label: 'Compatibilidade', icon: 'favorite' },
   ],
 }
 
@@ -61,13 +62,14 @@ export const abasMobile = [
 export const itensMais = [
   { path: '/meus-mapas', label: 'Meus mapas', icon: 'folder_supervised' },
   { path: '/interpretacoes', label: 'Interpretações', icon: 'auto_stories' },
+  { path: '/compatibilidade', label: 'Compatibilidade', icon: 'favorite' },
   { path: '/arcanos', label: 'Arcanos', icon: 'style' },
   { path: '/matriz-do-destino', label: 'Matriz do destino', icon: 'pentagon' },
   { path: '/criar-mapa', label: 'Criar novo mapa', icon: 'add_circle' },
   { path: '/perfil', label: 'Meu perfil', icon: 'account_circle' },
 ]
 
-export const ehRotaMais = (path) => ['/meus-mapas', '/interpretacoes', '/perfil'].includes(path) || ehRotaTarot(path)
+export const ehRotaMais = (path) => ['/meus-mapas', '/interpretacoes', '/compatibilidade', '/perfil'].includes(path) || ehRotaTarot(path)
 
 export async function encerrarSessao() {
   try {
