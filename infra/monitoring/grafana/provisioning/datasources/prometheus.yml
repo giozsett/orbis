@@ -1,0 +1,14 @@
+# Data source provisionado como código (aula 10).
+# "prometheus" resolve pelo DNS do Compose e pelo Service do Kubernetes
+# (Grafana e Prometheus ficam no mesmo namespace "monitoring").
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s

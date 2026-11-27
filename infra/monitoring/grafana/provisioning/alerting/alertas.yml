@@ -1,0 +1,141 @@
+# Alertas do Grafana (Unified Alerting) provisionados como código.
+# - Regras: AppDown, taxa de erros 5xx e latência p95.
+# - Contact point: Slack (Incoming Webhook). A URL vem da variável de ambiente
+#   SLACK_WEBHOOK_URL, que no Kubernetes é um Secret e no Compose vem do .env.
+# - "for" está em 1m/2m para a demonstração. Em produção use 5m (aula 10).
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: slack-orbis
+    receivers:
+      - uid: slack-orbis
+        type: slack
+        disableResolveMessage: false
+        settings:
+          url: $SLACK_WEBHOOK_URL
+          username: Grafana ORBIS
+          icon_emoji: ":crystal_ball:"
+          title: |
+            {{ if eq .Status "firing" }}:rotating_light: ALERTA{{ else }}:white_check_mark: RESOLVIDO{{ end }} - {{ .CommonLabels.alertname }}
+          text: |
+            {{ range .Alerts }}*{{ .Annotations.summary }}*
+            {{ .Annotations.description }}
+            Severidade: `{{ .Labels.severity }}` | Serviço: `{{ .Labels.service }}`
+            Runbook: {{ .Annotations.runbook_url }}
+            {{ end }}
+
+policies:
+  - orgId: 1
+    receiver: slack-orbis
+    group_by: ["grafana_folder", "alertname"]
+    group_wait: 10s
+    group_interval: 1m
+    repeat_interval: 1h
+
+groups:
+  - orgId: 1
+    name: orbis-disponibilidade
+    folder: ORBIS
+    interval: 30s
+    rules:
+      - uid: orbis-app-down
+        title: OrbisAppDown
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: sum(up{job="orbis"}) or vector(0)
+              instant: true
+              intervalMs: 15000
+              maxDataPoints: 43200
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 1m
+        labels:
+          severity: critical
+          service: orbis
+        annotations:
+          summary: Nenhuma instância do ORBIS está respondendo
+          description: "O Prometheus não consegue coletar /metrics de nenhuma réplica do ORBIS há mais de 1 minuto."
+          runbook_url: https://github.com/giozsett/orbis/blob/main/docs/GUIA_DEVOPS.md#runbook-orbisappdown
+
+      - uid: orbis-alta-taxa-erros
+        title: OrbisAltaTaxaErros
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: (sum(rate(http_requests_total{job="orbis",status=~"5.."}[2m])) or vector(0)) / sum(rate(http_requests_total{job="orbis"}[2m]))
+              instant: true
+              intervalMs: 15000
+              maxDataPoints: 43200
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.05] }
+        noDataState: OK
+        execErrState: Alerting
+        for: 1m
+        labels:
+          severity: critical
+          service: orbis
+        annotations:
+          summary: Taxa de erros 5xx do ORBIS acima de 5%
+          description: "Mais de 5% das requisições estão retornando erro 5xx nos últimos 2 minutos."
+          runbook_url: https://github.com/giozsett/orbis/blob/main/docs/GUIA_DEVOPS.md#runbook-orbisaltataxaerros
+
+  - orgId: 1
+    name: orbis-desempenho
+    folder: ORBIS
+    interval: 30s
+    rules:
+      - uid: orbis-latencia-alta
+        title: OrbisLatenciaAlta
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="orbis"}[2m])))
+              instant: true
+              intervalMs: 15000
+              maxDataPoints: 43200
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [1] }
+        noDataState: OK
+        execErrState: Alerting
+        for: 2m
+        labels:
+          severity: warning
+          service: orbis
+        annotations:
+          summary: Latência p95 do ORBIS acima de 1 segundo
+          description: "O percentil 95 do tempo de resposta passou de 1s nos últimos 2 minutos."
+          runbook_url: https://github.com/giozsett/orbis/blob/main/docs/GUIA_DEVOPS.md#runbook-orbislatenciaalta

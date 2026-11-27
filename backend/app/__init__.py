@@ -1,7 +1,9 @@
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask, render_template, request
+from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 
 
 project_root = Path(__file__).resolve().parents[2]
@@ -27,10 +29,14 @@ def create_app(config_object=Config):
     from backend.models import Usuario, MapaNatal, ChatMensagem, ChatDia, Interpretation
 
     with app.app_context():
-        db.create_all()
+        _criar_tabelas_com_retentativa(app)
         from backend.app.schema_upgrade import aplicar_atualizacoes_aditivas
 
         aplicar_atualizacoes_aditivas()
+
+    from backend.app.metrics import init_metrics
+
+    init_metrics(app)
 
     from backend.routes.auth import auth_bp
     from backend.routes.charts import charts_bp
@@ -55,3 +61,27 @@ def create_app(config_object=Config):
         return render_template("erro.html"), 500
 
     return app
+
+
+def _criar_tabelas_com_retentativa(app, tentativas=15, intervalo_segundos=2):
+    """Cria as tabelas aguardando o banco ficar disponível.
+
+    Em containers o Postgres pode ainda estar subindo quando o app inicia
+    (no Kubernetes não existe ``depends_on``), e duas réplicas podem tentar
+    criar as mesmas tabelas ao mesmo tempo no primeiro boot. Nos dois casos
+    basta tentar novamente após alguns segundos.
+    """
+
+    for tentativa in range(1, tentativas + 1):
+        try:
+            db.create_all()
+            return
+        except (OperationalError, ProgrammingError, IntegrityError) as erro:
+            db.session.rollback()
+            if tentativa == tentativas:
+                raise
+            app.logger.warning(
+                "Banco indisponível (tentativa %s/%s): %s",
+                tentativa, tentativas, erro.__class__.__name__,
+            )
+            time.sleep(intervalo_segundos)

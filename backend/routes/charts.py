@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from backend.schemas.mapa_natal_schema import MapaNatalSchema
 from backend.app.database import db
+from backend.app.metrics import CALCULO_MAPA_SECONDS, MAPAS_CRIADOS_TOTAL
 from backend.app.frontend import servir_spa
 from backend.models.mapa_natal import MapaNatal
 from backend.services.mapa_natal_service import calcular_mapa_natal
@@ -122,13 +123,14 @@ def criar():
     )
 
     try:
-        resultado = calcular_mapa_natal({
-            "data_nascimento": dados.data_nascimento,
-            "horario_nascimento": dados.horario_nascimento,
-            "latitude": localizacao["latitude"],
-            "longitude": localizacao["longitude"],
-            "timezone_id": localizacao["timezone_id"],
-        })
+        with CALCULO_MAPA_SECONDS.time():
+            resultado = calcular_mapa_natal({
+                "data_nascimento": dados.data_nascimento,
+                "horario_nascimento": dados.horario_nascimento,
+                "latitude": localizacao["latitude"],
+                "longitude": localizacao["longitude"],
+                "timezone_id": localizacao["timezone_id"],
+            })
         mapa = MapaNatal(
             usuario_id=session["usuario_id"],
             nome=dados.nome,
@@ -153,6 +155,7 @@ def criar():
         current_app.logger.exception("Falha ao calcular ou persistir mapa natal")
         return jsonify(erro="Não foi possível calcular o mapa natal."), 422
 
+    MAPAS_CRIADOS_TOTAL.inc()
     return jsonify(
         id=mapa.id,
         redirect=f"/mapa/{mapa.id}",

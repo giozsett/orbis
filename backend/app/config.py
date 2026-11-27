@@ -35,6 +35,16 @@ class DevelopmentConfig(Config):
     )
 
 
+class ProductionConfig(Config):
+    """Usada nos containers (Docker Compose e Kubernetes)."""
+
+    DEBUG = False
+    SQLALCHEMY_DATABASE_URI = os.getenv(
+        "DATABASE_URL", f"sqlite:///{basedir / 'orbis.db'}"
+    )
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+
+
 class TestingConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"

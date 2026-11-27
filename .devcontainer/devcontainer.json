@@ -1,0 +1,33 @@
+{
+  "name": "ORBIS - DevOps (Docker + Kubernetes + Prometheus + Grafana)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+      "helm": "none"
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    }
+  },
+  "forwardPorts": [5000, 8080, 9090, 3000],
+  "portsAttributes": {
+    "5000": { "label": "ORBIS (Compose)" },
+    "8080": { "label": "ORBIS (Kubernetes)" },
+    "9090": { "label": "Prometheus" },
+    "3000": { "label": "Grafana" }
+  },
+  "postCreateCommand": "chmod +x scripts/*.sh",
+  "secrets": {
+    "SLACK_WEBHOOK_URL": {
+      "description": "URL do Incoming Webhook do Slack usada pelos alertas do Grafana (https://hooks.slack.com/services/...)."
+    }
+  }
+}

@@ -41,3 +41,57 @@ jobs:
       
       - name: Build frontend
         run: cd frontend && npm run build
+
+  # Sobe a stack completa do Docker Compose e confere se app, métricas e
+  # Prometheus estão funcionando (teste de integração - aula 07).
+  docker-compose:
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validar manifests do Kubernetes (kustomize)
+        run: kubectl kustomize infra/ > /dev/null && echo "Manifests OK"
+
+      - name: Construir e iniciar os serviços
+        run: docker compose up -d --build
+
+      - name: Aguardar o app ficar saudável
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:5000/health; then echo; break; fi
+            sleep 3
+          done
+          docker compose ps
+          curl -fsS http://localhost:5000/health
+
+      - name: Verificar endpoint /metrics
+        run: |
+          curl -s http://localhost:5000/login > /dev/null
+          curl -fsS http://localhost:5000/metrics | tee metrics.txt | grep -E "^http_requests_total"
+
+      - name: Verificar alvos do Prometheus
+        run: |
+          for i in $(seq 1 20); do
+            UP=$(curl -sG http://localhost:9090/api/v1/query --data-urlencode 'query=up{job="orbis"}' | python3 -c 'import json,sys; r=json.load(sys.stdin)["data"]["result"]; print(r[0]["value"][1] if r else "0")')
+            [ "$UP" = "1" ] && echo "Prometheus coletando o ORBIS (up=1)" && exit 0
+            sleep 5
+          done
+          echo "Prometheus não coletou o ORBIS" && exit 1
+
+      - name: Verificar provisionamento do Grafana
+        run: |
+          for i in $(seq 1 20); do curl -fs http://localhost:3000/api/health && break; sleep 3; done
+          curl -fsS -u admin:admin "http://localhost:3000/api/search?query=ORBIS" | grep -q orbis-aplicacao
+          curl -fsS -u admin:admin "http://localhost:3000/api/v1/provisioning/alert-rules" | grep -q OrbisAppDown
+          echo "Dashboards e alertas provisionados"
+
+      - name: Exibir logs em caso de falha
+        if: failure()
+        run: docker compose logs
+
+      - name: Parar os serviços
+        if: always()
+        run: docker compose down -v

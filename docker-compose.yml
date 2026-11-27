@@ -1,0 +1,120 @@
+# ORBIS - ambiente completo com Docker Compose
+#   app               -> Flask + React (imagem construída pelo Dockerfile)
+#   db                -> PostgreSQL 16 (imagem oficial)
+#   postgres-exporter -> métricas do Postgres para o Prometheus
+#   cadvisor          -> métricas dos containers (CPU, memória, rede)
+#   prometheus        -> coleta e armazena as métricas
+#   grafana           -> dashboards e alertas (Slack)
+#
+# Uso:  docker compose up -d --build
+#       App: http://localhost:5000 | Prometheus: http://localhost:9090 | Grafana: http://localhost:3000
+
+services:
+  app:
+    build: .
+    image: orbis:1.0
+    container_name: orbis-app
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-orbis}:${POSTGRES_PASSWORD:-orbis}@db:5432/${POSTGRES_DB:-orbis}
+      - SECRET_KEY=${SECRET_KEY:-troque-esta-chave}
+      - ORBIS_SIMULAR_ERROS=${ORBIS_SIMULAR_ERROS:-1}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - frontend
+      - backend
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: orbis-db
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-orbis}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-orbis}
+      - POSTGRES_DB=${POSTGRES_DB:-orbis}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-orbis} -d ${POSTGRES_DB:-orbis}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.16.0
+    container_name: orbis-postgres-exporter
+    environment:
+      - DATA_SOURCE_NAME=postgresql://${POSTGRES_USER:-orbis}:${POSTGRES_PASSWORD:-orbis}@db:5432/${POSTGRES_DB:-orbis}?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: orbis-cadvisor
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - backend
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: orbis-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=2d
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/monitoring/prometheus/prometheus-compose.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - backend
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    container_name: orbis-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-https://hooks.slack.com/services/placeholder}
+    volumes:
+      - ./infra/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - frontend
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge

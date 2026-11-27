@@ -1,0 +1,39 @@
+# Provisiona todo o ambiente do ORBIS no Kubernetes:
+#     kubectl apply -k infra/
+#
+# O configMapGenerator transforma os arquivos de infra/monitoring/ (os mesmos
+# usados pelo Docker Compose) em ConfigMaps. O sufixo de hash no nome faz o
+# Kubernetes reiniciar Prometheus/Grafana sempre que um desses arquivos mudar.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - k8s/00-namespaces.yaml
+  - k8s/orbis/postgres.yaml
+  - k8s/orbis/app.yaml
+  - k8s/monitoring/prometheus.yaml
+  - k8s/monitoring/kube-state-metrics.yaml
+  - k8s/monitoring/grafana.yaml
+
+configMapGenerator:
+  - name: prometheus-config
+    namespace: monitoring
+    files:
+      - prometheus.yml=monitoring/prometheus/prometheus-k8s.yml
+  - name: grafana-datasources
+    namespace: monitoring
+    files:
+      - monitoring/grafana/provisioning/datasources/prometheus.yml
+  - name: grafana-dashboards-provider
+    namespace: monitoring
+    files:
+      - monitoring/grafana/provisioning/dashboards/default.yml
+  - name: grafana-alerting
+    namespace: monitoring
+    files:
+      - monitoring/grafana/provisioning/alerting/alertas.yml
+  - name: grafana-dashboards
+    namespace: monitoring
+    files:
+      - monitoring/grafana/dashboards/orbis-aplicacao.json
+      - monitoring/grafana/dashboards/orbis-kubernetes.json

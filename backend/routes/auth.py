@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from backend.app.database import db
+from backend.app.metrics import LOGINS_TOTAL, USUARIOS_CADASTRADOS_TOTAL
 from backend.models.mapa_natal import MapaNatal
 from backend.models.usuario import Usuario
 from backend.app.frontend import servir_spa
@@ -47,10 +48,12 @@ def login():
     usuario = Usuario.query.filter_by(email=email).first()
 
     if usuario is None or not check_password_hash(usuario.senha_hash, senha):
+        LOGINS_TOTAL.labels(resultado="falha").inc()
         if _is_ajax():
             return jsonify(erro="E-mail ou senha inválidos."), 401
         return render_template("loginCadastro.html", erro="E-mail ou senha inválidos.")
 
+    LOGINS_TOTAL.labels(resultado="sucesso").inc()
     session.clear()
     session.permanent = request.form.get("manter_conectado", "true").casefold() != "false"
     session["usuario_id"] = usuario.id
@@ -98,6 +101,7 @@ def cadastro():
             return jsonify(erro="Este e-mail já está cadastrado."), 409
         return render_template("loginCadastro.html", erro="Este e-mail já está cadastrado.")
 
+    USUARIOS_CADASTRADOS_TOTAL.inc()
     session.clear()
     session.permanent = True
     session["usuario_id"] = usuario.id

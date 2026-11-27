@@ -1,0 +1,88 @@
+# Aplicação ORBIS (Flask + React) - 2 réplicas com rolling update.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orbis-config
+  namespace: orbis
+data:
+  ORBIS_SIMULAR_ERROS: "1"          # habilita /api/simular-erro para a demo dos alertas
+  HOROSCOPO_TIMEZONE: America/Sao_Paulo
+  CHAT_TIMEZONE: America/Sao_Paulo
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: orbis-secret
+  namespace: orbis
+type: Opaque
+stringData:
+  SECRET_KEY: troque-esta-chave-em-producao
+  DATABASE_URL: postgresql://orbis:orbis@postgres:5432/orbis
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orbis
+  namespace: orbis
+  labels:
+    app: orbis
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: orbis
+  template:
+    metadata:
+      labels:
+        app: orbis
+        version: "1.0"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5000"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: orbis
+          image: orbis:1.0
+          imagePullPolicy: IfNotPresent   # imagem construída dentro do minikube
+          ports:
+            - containerPort: 5000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: orbis-config
+            - secretRef:
+                name: orbis-secret
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 4
+          resources:
+            requests: { memory: "256Mi", cpu: "100m" }
+            limits: { memory: "768Mi", cpu: "1000m" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orbis
+  namespace: orbis
+spec:
+  type: NodePort
+  selector:
+    app: orbis
+  ports:
+    - port: 80
+      targetPort: 5000
+      nodePort: 30080
