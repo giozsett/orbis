@@ -27,3 +27,5 @@ proximos_passos.txt
 !/tests/e2e/**
 tests/e2e/evidencias/*.webm
 tests/e2e/evidencias/*.mp4
+slack/
+
